@@ -1,0 +1,38 @@
+[Unit]
+# A systemd "unit" describes one managed service. This is the heart of
+# deploying a long-running app: it tells the OS how to start, supervise,
+# and restart the bot — and to bring it up automatically on boot.
+Description=Tennis Match Organizer Telegram bot
+Documentation=https://github.com/oscarpenny/tennis-organizer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy
+Group=deploy
+
+# Production runs from a CLEAN checkout, separate from your dev directory.
+WorkingDirectory=/home/deploy/apps/tennis-organizer
+
+# Secrets come from the environment, never the repo. systemd reads this file
+# at start; it lives at /etc/tennis-bot.env (root-owned, chmod 600).
+EnvironmentFile=/etc/tennis-bot.env
+
+# Run the bot via the venv's python (long-polling; no public URL needed yet).
+ExecStart=/home/deploy/apps/tennis-organizer/.venv/bin/python -m tennis_bot
+
+# Stay-up policy: if the process crashes, restart it after 5s.
+Restart=on-failure
+RestartSec=5
+
+# Least-privilege hardening for a process exposed to the internet (Module 1
+# instinct, applied to ops): no privilege escalation, read-only system dirs,
+# private /tmp.
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+# "Enable" wires this so the bot starts on every boot.
+WantedBy=multi-user.target
