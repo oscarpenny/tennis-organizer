@@ -16,6 +16,7 @@ from . import db
 from .config import Config, load_config
 from .handlers.common import help_command
 from .handlers.membership import on_my_chat_member
+from .handlers.setup import settimezone_command
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +30,7 @@ def build_application(config: Config) -> Application:
     application.bot_data["config"] = config
 
     application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CommandHandler("settimezone", settimezone_command))
     application.add_handler(
         ChatMemberHandler(on_my_chat_member, ChatMemberHandler.MY_CHAT_MEMBER)
     )
