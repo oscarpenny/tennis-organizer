@@ -13,3 +13,11 @@ def test_no_spots_mentioned():
     assert result["day"] == "sun"
     assert result["time"] == "7pm"
     assert result["spots_needed"] is None
+
+
+def test_location_not_yet_extracted():
+    # Known gap: the parser does not yet pull out the location. We assert the
+    # current (lossy) behaviour on purpose, so Module 2's evals have a baseline
+    # to measure and improve against.
+    result = parse_match_request("Tennis Sat 9am Tempelhof, need 3 more")
+    assert result["location"] is None
