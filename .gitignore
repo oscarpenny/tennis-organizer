@@ -1,6 +1,9 @@
 # Secrets — the Telegram bot token lives in env vars / GitHub Actions secrets, never here
 .env
 
+# Local database (state lives here; never commit it)
+*.db
+
 # Python
 __pycache__/
 *.pyc
