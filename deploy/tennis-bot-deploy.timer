@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodically deploy tennis-bot from green main
+
+[Timer]
+# First check 1 min after boot, then every 2 min while running.
+OnBootSec=1min
+OnUnitActiveSec=2min
+Unit=tennis-bot-deploy.service
+
+[Install]
+WantedBy=timers.target
