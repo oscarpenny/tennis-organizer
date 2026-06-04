@@ -9,16 +9,34 @@ from __future__ import annotations
 
 import logging
 
-from telegram import Update
-from telegram.ext import Application, ChatMemberHandler, CommandHandler
+from telegram import BotCommand, Update
+from telegram.ext import (
+    Application,
+    ChatMemberHandler,
+    CommandHandler,
+    MessageHandler,
+    filters,
+)
 
 from . import __version__, db
 from .config import Config, load_config
-from .handlers.common import help_command
+from .handlers.common import (
+    IMPLEMENTED_COMMANDS,
+    help_command,
+    unknown_command,
+)
+from .handlers.match import match_command, matches_command, status_command
 from .handlers.membership import on_my_chat_member
 from .handlers.setup import settimezone_command
 
 logger = logging.getLogger(__name__)
+
+
+async def _post_init(application: Application) -> None:
+    """Register the visible '/' command menu with Telegram on startup."""
+    await application.bot.set_my_commands(
+        [BotCommand(name, desc) for name, desc in IMPLEMENTED_COMMANDS]
+    )
 
 
 def build_application(config: Config) -> Application:
@@ -26,14 +44,21 @@ def build_application(config: Config) -> Application:
 
     Kept separate from run() so tests can build it without starting polling.
     """
-    application = Application.builder().token(config.bot_token).build()
+    application = (
+        Application.builder().token(config.bot_token).post_init(_post_init).build()
+    )
     application.bot_data["config"] = config
 
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("settimezone", settimezone_command))
+    application.add_handler(CommandHandler("match", match_command))
+    application.add_handler(CommandHandler("matches", matches_command))
+    application.add_handler(CommandHandler("status", status_command))
     application.add_handler(
         ChatMemberHandler(on_my_chat_member, ChatMemberHandler.MY_CHAT_MEMBER)
     )
+    # MUST be registered last: catches any other command so none fail silently.
+    application.add_handler(MessageHandler(filters.COMMAND, unknown_command))
     return application
 
 
