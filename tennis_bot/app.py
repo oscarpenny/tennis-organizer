@@ -12,7 +12,7 @@ import logging
 from telegram import Update
 from telegram.ext import Application, ChatMemberHandler, CommandHandler
 
-from . import db
+from . import __version__, db
 from .config import Config, load_config
 from .handlers.common import help_command
 from .handlers.membership import on_my_chat_member
@@ -55,6 +55,7 @@ def configure_logging() -> None:
 def run() -> None:
     """Production entrypoint: load config, prepare the DB, and poll."""
     configure_logging()
+    logger.info("tennis-bot %s starting", __version__)
     config = load_config()
 
     conn = db.connect(config.db_path)
