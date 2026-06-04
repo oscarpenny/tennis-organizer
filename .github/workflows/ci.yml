@@ -1,0 +1,26 @@
+name: CI
+
+on:                      # ← TRIGGER: run on every push and every PR
+  push:
+  pull_request:
+
+jobs:
+  test:                  # ← one JOB called "test"
+    runs-on: ubuntu-latest   # ← the RUNNER (fresh, empty machine)
+    steps:
+      - name: Check out the code      # ← step 1: the empty machine has no code yet
+        uses: actions/checkout@v4
+
+      - name: Set up Python           # ← step 2: empty machine has no Python set up
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Run tests
+        run: pytest
