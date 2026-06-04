@@ -6,7 +6,7 @@ on:                      # ← TRIGGER: run on every push and every PR
 
 jobs:
   test:                  # ← one JOB called "test"
-    runs-on: ubuntu-latest   # ← the RUNNER (fresh, empty machine)
+    runs-on: ubuntu-24.04    # ← the RUNNER: pinned to match the VPS (Ubuntu 24.04), not drifting "latest"
     steps:
       - name: Check out the code      # ← step 1: the empty machine has no code yet
         uses: actions/checkout@v4
@@ -14,7 +14,7 @@ jobs:
       - name: Set up Python           # ← step 2: empty machine has no Python set up
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.12"   # ← matches the VPS's Python 3.12.x (minor pin; patch can float)
 
       - name: Install dependencies
         run: pip install -r requirements.txt -r requirements-dev.txt
