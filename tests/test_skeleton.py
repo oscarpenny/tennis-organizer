@@ -7,13 +7,13 @@ from telegram.ext import ChatMemberHandler, CommandHandler
 
 from tennis_bot.app import build_application, configure_logging
 from tennis_bot.config import Config
-from tennis_bot.handlers.common import EVERYONE_COMMANDS, build_help_text
+from tennis_bot.handlers.common import IMPLEMENTED_COMMANDS, build_help_text
 from tennis_bot.handlers.membership import is_newly_added
 
 
-def test_help_lists_every_public_command():
+def test_help_lists_implemented_commands():
     text = build_help_text()
-    for name, _desc in EVERYONE_COMMANDS:
+    for name, _desc in IMPLEMENTED_COMMANDS:
         assert f"/{name}" in text
 
 
