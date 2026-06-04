@@ -24,3 +24,6 @@ jobs:
 
       - name: Run tests
         run: pytest
+
+      - name: Run evals (parser accuracy gate)
+        run: python -m evals.run_eval --check
