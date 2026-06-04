@@ -37,12 +37,24 @@ def build_application(config: Config) -> Application:
     return application
 
 
-def run() -> None:
-    """Production entrypoint: load config, prepare the DB, and poll."""
+def configure_logging() -> None:
+    """Configure logging — and crucially keep the bot token OUT of the logs.
+
+    httpx logs each request URL at INFO level, and the Telegram Bot API embeds
+    the token directly in the URL (…/bot<TOKEN>/getUpdates). Left at INFO, the
+    token is written to the journal on every poll. We pin httpx to WARNING so
+    that can never happen. (This is a real leak we hit on first deploy.)
+    """
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
+def run() -> None:
+    """Production entrypoint: load config, prepare the DB, and poll."""
+    configure_logging()
     config = load_config()
 
     conn = db.connect(config.db_path)
