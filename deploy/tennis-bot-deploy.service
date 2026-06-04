@@ -1,0 +1,13 @@
+[Unit]
+# A oneshot service that checks for a new green commit and deploys it.
+# Triggered by tennis-bot-deploy.timer — not enabled directly.
+Description=Pull-based deploy check for tennis-bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+Environment=HOME=/home/deploy
+ExecStart=/home/deploy/apps/tennis-organizer/deploy/deploy.sh
