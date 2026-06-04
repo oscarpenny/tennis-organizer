@@ -15,9 +15,10 @@ def test_no_spots_mentioned():
     assert result["spots_needed"] is None
 
 
-def test_location_not_yet_extracted():
-    # Known gap: the parser does not yet pull out the location. We assert the
-    # current (lossy) behaviour on purpose, so Module 2's evals have a baseline
-    # to measure and improve against.
+def test_location_now_extracted():
+    # Module 2 closed this gap: the venue is now extracted. We lock that in, so a
+    # regression back to None fails the build. (Was test_location_not_yet_extracted.)
     result = parse_match_request("Tennis Sat 9am Tempelhof, need 3 more")
-    assert result["location"] is None
+    assert result["location"] == "Tempelhof"
+    assert result["court_fee"] is None
+    assert result["headcount"] is None
